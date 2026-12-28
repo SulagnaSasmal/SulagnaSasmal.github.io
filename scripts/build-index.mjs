@@ -4,6 +4,7 @@ import { writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { SOURCES } from './sources.mjs';
 import { readSource } from './read-pages.mjs';
+import { KEY_POINTS } from './key-points.mjs';
 
 const { embed } = createRequire(import.meta.url)('../api/_rag/embed.js');
 const passages = [], vectors = [];
@@ -13,6 +14,12 @@ const read = await Promise.all(SOURCES.map(readSource));
 for (const [s, source] of SOURCES.entries()) {
   const { pages, passages: found } = read[s];
   if (!found.length) throw new Error(`No text found for ${source.name}. The old index is unchanged.`);
+  const pageUrls = new Set(found.map(p => p.url));
+  for (const { page, id, ...point } of KEY_POINTS.filter(k => k.source === source.name)) {
+    const url = `${page}#${id}`;
+    if (!pageUrls.has(url)) throw new Error(`A key point links to a missing section: ${url}`);
+    found.push({ ...point, url });
+  }
   for (const { title, heading, url, text } of found) {
     passages.push({ s, title, heading, url, text });
     vectors.push(...embed(`${source.name}. ${title}. ${heading}. ${text}`).map(v => Math.round(v * 127)));
