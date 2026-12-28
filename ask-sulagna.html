@@ -102,10 +102,10 @@
       <div class="lane lane-build">
         <h3>Before anyone asks: build the index</h3>
         <ol>
-          <li><strong>Read</strong>Collect the text of almost 120 public pages: this site, my blog, sample docs and tool docs.</li>
+          <li><strong>Read</strong>Collect the text of about 120 public pages: this site, my blog, sample docs and tool docs.</li>
           <li><strong>Split</strong>Cut each page at its headings into passages of up to 130 words.</li>
           <li><strong>Embed</strong>Turn each passage into 256 numbers that stand for its meaning.</li>
-          <li><strong>Save</strong>Store about 1,300 passages, their numbers and their links. This is the index.</li>
+          <li><strong>Save</strong>Store about 1,400 passages, their numbers and their links. This is the index.</li>
         </ol>
       </div>
       <p class="flow-link">The index is published with the site</p>
@@ -138,13 +138,13 @@
       <tbody>
         <tr><td><a href="https://sulagnasasmal.github.io/blog/posts/federation-solved-discovery-not-agreement/">Federation Solved Discovery. It Didn’t Solve Agreement.</a>Opening section</td><td>1st</td><td>3rd</td></tr>
         <tr><td><a href="https://sulagnasasmal.github.io/blog/posts/federation-solved-discovery-not-agreement/#why-discovery-is-easy-and-agreement-is-hard">Federation Solved Discovery. It Didn’t Solve Agreement.</a>Why discovery is easy and agreement is hard</td><td>6th</td><td>1st</td></tr>
-        <tr><td><a href="https://sulagnasasmal.github.io/blog/posts/documentation-is-an-interface-we-keep-building-it-like-a-library/#the-uncomfortable-questions">Documentation Is an Interface</a>The uncomfortable questions</td><td>3rd</td><td>13th</td></tr>
-        <tr><td><a href="https://sulagnasasmal.github.io/blog/posts/the-docs-page-is-the-backend-now/#the-shape-of-it">The Docs Page Is the Backend Now</a>The shape of it</td><td>29th</td><td>2nd</td></tr>
-        <tr><td><a href="https://sulagnasasmal.github.io/blog/posts/progressive-disclosure-documentation-ux/#a-question-hierarchy-not-a-content-hierarchy">Progressive Disclosure Is Not What You Think</a>A question hierarchy, not a content hierarchy</td><td>7th</td><td>17th</td></tr>
+        <tr><td><a href="https://sulagnasasmal.github.io/blog/posts/documentation-is-an-interface-we-keep-building-it-like-a-library/#the-uncomfortable-questions">Documentation Is an Interface</a>The uncomfortable questions</td><td>3rd</td><td>14th</td></tr>
+        <tr><td><a href="https://sulagnasasmal.github.io/blog/posts/the-docs-page-is-the-backend-now/#the-shape-of-it">The Docs Page Is the Backend Now</a>The shape of it</td><td>30th</td><td>2nd</td></tr>
+        <tr><td><a href="https://sulagnasasmal.github.io/blog/posts/progressive-disclosure-documentation-ux/#a-question-hierarchy-not-a-content-hierarchy">Progressive Disclosure Is Not What You Think</a>A question hierarchy, not a content hierarchy</td><td>7th</td><td>19th</td></tr>
       </tbody>
     </table>
     </div>
-    <p class="after-table">The first two passages answer the question. The other three are related but weaker, so the model is told to skip sources that don’t help. The fourth shows why there are two searches: the meaning search put it 29th, but the word search put it 2nd.</p>
+    <p class="after-table">The first two passages answer the question. The other three are related but weaker, so the model is told to skip sources that don’t help. The fourth shows why there are two searches: the meaning search put it 30th, but the word search put it 2nd.</p>
     <p class="more"><button class="btn" type="button" data-ask="What happens when two sources give an AI agent conflicting answers?">Ask this question in the chat</button></p>
   </div>
 </section>
@@ -155,7 +155,7 @@
     <dl class="defs choices">
       <div><dt>Split at headings</dt><dd>A heading already marks one topic, so each passage makes sense alone and can link to the right place on the page. Pages with few headings give weaker passages.</dd></div>
       <div><dt>A small search model</dt><dd>The meaning search uses <a href="https://huggingface.co/minishlab/potion-base-8M">potion-base-8M</a>, an open model shrunk to 7.6 MB. It runs inside the chat’s own code, so there is no extra service or cost. Larger models understand longer questions better.</dd></div>
-      <div><dt>No vector database</dt><dd>With about 1,300 passages, comparing the question with every one takes a few milliseconds. A database would only start to pay off with far more content.</dd></div>
+      <div><dt>No vector database</dt><dd>With about 1,400 passages, comparing the question with every one takes a few milliseconds. A database would only start to pay off with far more content.</dd></div>
       <div><dt>A fixed brief</dt><dd>My roles, skills and project names go to the model with every question, so basic answers never depend on the search.</dd></div>
       <div><dt>Two answer models</dt><dd>GPT-OSS 120B on Groq writes the answer. If it’s busy or unavailable, GPT-OSS 20B takes over.</dd></div>
     </dl>
@@ -172,9 +172,9 @@
     <table>
       <thead><tr><th>Search</th><th>Right page first</th><th>Right page in the top five</th></tr></thead>
       <tbody>
-        <tr><td>By words only</td><td>40 of 50</td><td>47 of 50</td></tr>
-        <tr><td>By meaning only</td><td>37 of 50</td><td>49 of 50</td></tr>
-        <tr><td><strong>Both, merged</strong></td><td><strong>41 of 50</strong></td><td><strong>48 of 50</strong></td></tr>
+        <tr><td>By words only</td><td>39 of 50</td><td>47 of 50</td></tr>
+        <tr><td>By meaning only</td><td>36 of 50</td><td>49 of 50</td></tr>
+        <tr><td><strong>Both, merged</strong></td><td><strong>41 of 50</strong></td><td><strong>47 of 50</strong></td></tr>
       </tbody>
     </table>
     </div>
@@ -217,7 +217,7 @@
       </div>
       <div>
         <h3>Questions people ask</h3>
-        <details><summary>Why not send all the content with every question?</summary><p>The pages add up to about 90,000 words. Sending them all each time would be slow and costly, and details are easy to miss in that much text. Five passages are usually enough.</p></details>
+        <details><summary>Why not send all the content with every question?</summary><p>The pages add up to about 94,000 words. Sending them all each time would be slow and costly, and details are easy to miss in that much text. Five passages are usually enough.</p></details>
         <details><summary>Why not train the model on the content instead?</summary><p>Training changes how a model writes more reliably than what it knows. It can’t point to a source, and it would have to be repeated after every edit. With RAG, I rebuild the index.</p></details>
         <details><summary>Why search in two ways?</summary><p>They fail differently. The meaning search links “false alarms” to “false positives”. The word search finds exact names and codes that the small model doesn’t understand well.</p></details>
         <details><summary>How does it avoid making things up?</summary><p>The model may use only the brief and the passages, and must say when it doesn’t have a detail. The code then removes source numbers that don’t match a real passage, and sources that clearly don’t back up the sentence they follow. That lowers the risk but doesn’t remove it.</p></details>

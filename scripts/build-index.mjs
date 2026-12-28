@@ -8,8 +8,10 @@ import { readSource } from './read-pages.mjs';
 const { embed } = createRequire(import.meta.url)('../api/_rag/embed.js');
 const passages = [], vectors = [];
 
+// Read the sources at the same time, then keep them in their listed order.
+const read = await Promise.all(SOURCES.map(readSource));
 for (const [s, source] of SOURCES.entries()) {
-  const { pages, passages: found } = await readSource(source);
+  const { pages, passages: found } = read[s];
   if (!found.length) throw new Error(`No text found for ${source.name}. The old index is unchanged.`);
   for (const { title, heading, url, text } of found) {
     passages.push({ s, title, heading, url, text });

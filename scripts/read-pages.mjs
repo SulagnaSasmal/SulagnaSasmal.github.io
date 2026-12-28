@@ -5,6 +5,8 @@ const MAX_PAGES = 40;
 const MAX_WORDS = 130;
 const MIN_WORDS = 12;
 const SKIP = new Set(['script', 'style', 'noscript', 'svg', 'nav', 'footer', 'aside', 'form', 'button', 'select', 'template', 'iframe', 'audio', 'head']);
+// Parts of the blog layout that aren't content: like and share buttons, and the comment box
+const SKIP_CLASS = /\bclass=["']?(?:post-interactions|comments-section)\b/;
 const BLOCK = new Set(['p', 'li', 'div', 'section', 'article', 'tr', 'td', 'th', 'dt', 'dd', 'pre', 'blockquote', 'figcaption', 'br', 'ul', 'ol', 'table']);
 const BOILERPLATE = /^(Listen to this article|Narrated by an AI voice|Your browser does not support)/;
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', copy: '©', mdash: '—', ndash: '–', hellip: '…', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', rarr: '→', larr: '←', middot: '·', times: '×', check: '✓', bull: '•' };
@@ -16,7 +18,7 @@ const decode = s => s.replace(/&(#x?[\da-f]+|\w+);/gi, (all, e) =>
 
 // One pass over the tags: collect text under the nearest heading, and remember the anchor that links to it.
 export function sections(html) {
-  const body = html.replace(/<!--[\s\S]*?-->/g, '');
+  const body = html.replace(/<!--[\s\S]*?-->|<!doctype[^>]*>/gi, '');
   const found = [];
   let current = { heading: '', id: '', text: '' };
   let heading = null, skip = null, depth = 0, lastId = '', main = /<main[\s>]/i.test(body), inMain = !main;
@@ -30,7 +32,7 @@ export function sections(html) {
     }
     if (tag === 'main') { inMain = !close; continue; }
     if (!inMain) continue;
-    if (tag && !close && (SKIP.has(tag) || /\b(hidden|aria-hidden="?true)/.test(attrs))) {
+    if (tag && !close && (SKIP.has(tag) || SKIP_CLASS.test(attrs) || /\b(hidden|aria-hidden="?true)/.test(attrs))) {
       if (!/\/$/.test(attrs) && !['input', 'img', 'br', 'hr'].includes(tag)) { skip = tag; depth = 1; }
       continue;
     }
