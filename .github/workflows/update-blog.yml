@@ -1,0 +1,40 @@
+name: Update blog posts
+
+on:
+  schedule:
+    # Daily at 5:47 PM IST, after the blog's own morning rebuild, which GitHub often starts hours late
+    - cron: '17 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: update-blog
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Update the homepage and search index
+        run: node scripts/update-blog.mjs
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add index.html api/_rag/passages.json api/_rag/passages.bin
+          if git diff --cached --quiet; then
+            echo "Nothing to publish."
+            exit 0
+          fi
+          git config user.name "Sulagna Sasmal"
+          git config user.email "sulagna.sasmal@gmail.com"
+          git commit -m "Add the newest blog post to the homepage and chat"
+          git push
+          # A push made by a workflow doesn't start a GitHub Pages build, so ask for one
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
