@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="assets/analytics.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="How the Ask Sulagna chat uses retrieval-augmented generation (RAG): process flow, a worked example, design choices, test results and study notes.">
+<meta name="keywords" content="RAG, retrieval-augmented generation, hybrid search, embeddings, BM25, documentation chatbot, Sulagna Sasmal">
+<meta name="author" content="Sulagna Sasmal">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://sulagnasasmal.com/ask-sulagna.html">
+<title>How Ask Sulagna works | Sulagna Sasmal</title>
+
+<!-- Open Graph -->
+<meta property="og:title" content="How Ask Sulagna works | Sulagna Sasmal">
+<meta property="og:description" content="How the Ask Sulagna chat uses retrieval-augmented generation (RAG): process flow, a worked example, design choices, test results and study notes.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sulagnasasmal.com/ask-sulagna.html">
+<meta property="og:image" content="https://sulagnasasmal.com/og-image.png">
+<meta property="og:image:alt" content="Portfolio of Sulagna Sasmal, Documentation Engineer">
+<meta property="og:site_name" content="Sulagna Sasmal">
+
+<!-- Twitter/X Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How Ask Sulagna works | Sulagna Sasmal">
+<meta name="twitter:description" content="How the Ask Sulagna chat uses retrieval-augmented generation (RAG): process flow, a worked example, design choices, test results and study notes.">
+<meta name="twitter:creator" content="@SulagnaSasmal">
+<meta name="twitter:site" content="@SulagnaSasmal">
+<meta name="twitter:image" content="https://sulagnasasmal.com/og-image.png">
+<meta name="twitter:image:alt" content="Portfolio of Sulagna Sasmal, Documentation Engineer">
+
+<!-- Identity -->
+<link rel="me" href="https://www.linkedin.com/in/sulagnasasmal/">
+<link rel="me" href="https://github.com/SulagnaSasmal">
+<link rel="me" href="https://sulagnasasmal.github.io/blog/">
+
+<!-- Favicon -->
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="alternate icon" href="favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+<!-- Structured Data -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "How Ask Sulagna works",
+  "description": "How the Ask Sulagna chat uses retrieval-augmented generation (RAG): process flow, a worked example, design choices, test results and study notes.",
+  "url": "https://sulagnasasmal.com/ask-sulagna.html",
+  "author": { "@type": "Person", "name": "Sulagna Sasmal", "url": "https://sulagnasasmal.com" }
+}
+</script>
+
+<link rel="preload" href="assets/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<script>(function(d){d.classList.add('js');var t;try{t=localStorage.getItem('ss-theme')}catch(e){}d.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')})(document.documentElement)</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html">Sulagna Sasmal</a>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <a href="portfolio.html">Work</a>
+      <a href="index.html#tools" aria-current="true">Tools</a>
+      <a href="index.html#experience">Experience</a>
+      <a href="index.html#writing">Writing</a>
+      <a href="index.html#about">About</a>
+      <a class="btn btn-main" href="#contact">Contact</a>
+    </nav>
+    <button class="icon-btn" id="theme-btn" type="button" aria-label="Switch colour theme">
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 1 1 10 3.5a6.8 6.8 0 0 0 10.5 10.5z"/></svg>
+    </button>
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+<section class="band page-head">
+  <div class="wrap">
+    <h1>How Ask Sulagna works</h1>
+    <p>Ask Sulagna is the chat on this site. It uses retrieval-augmented generation (RAG): it searches my public pages for each question, then an AI model answers from what the search found and shows its sources.</p>
+    <div class="btns">
+      <button class="btn btn-main" type="button" data-ask="What happens when two sources give an AI agent conflicting answers?">Ask it a question</button>
+      <a class="btn" href="https://github.com/SulagnaSasmal/sulagnasasmal-site/tree/main/api">View the code</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="flow">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>The process, from page to answer</h2>
+      <p>The work happens at two separate times. The index is built ahead of time, and the search runs each time somebody asks a question.</p>
+    </div>
+
+    <div class="flow">
+      <div class="lane lane-build">
+        <h3>Before anyone asks: build the index</h3>
+        <ol>
+          <li><strong>Read</strong>Collect the text of almost 120 public pages: this site, my blog, sample docs and tool docs.</li>
+          <li><strong>Split</strong>Cut each page at its headings into passages of up to 130 words.</li>
+          <li><strong>Embed</strong>Turn each passage into 256 numbers that stand for its meaning.</li>
+          <li><strong>Save</strong>Store about 1,300 passages, their numbers and their links. This is the index.</li>
+        </ol>
+      </div>
+      <p class="flow-link">The index is published with the site</p>
+      <div class="lane lane-ask">
+        <h3>When someone asks: search, then answer</h3>
+        <ol>
+          <li><strong>Question</strong>Take the question. If it’s a follow-up, add the one before it.</li>
+          <li class="fork"><strong>Search twice</strong>
+            <span class="fork-box"><b>By meaning</b>Finds passages that say the same thing in other words.</span>
+            <span class="fork-box"><b>By words</b>Finds exact names and codes, such as pacs.008.</span>
+          </li>
+          <li><strong>Merge</strong>Combine both rankings and keep the best five passages.</li>
+          <li><strong>Answer</strong>Give the model the rules, a short brief about me, the five passages and the question.</li>
+          <li><strong>Check and cite</strong>Remove sources that don’t back up the answer, then show it with links to the rest.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section butter" id="example">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>One question, step by step</h2>
+      <p>“What happens when two sources give an AI agent conflicting answers?” These are the five passages that the search really returns, with their place in each ranking.</p>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Search results for the example question">
+    <table>
+      <thead><tr><th>Passage sent to the model</th><th>By meaning</th><th>By words</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://sulagnasasmal.github.io/blog/posts/federation-solved-discovery-not-agreement/">Federation Solved Discovery. It Didn’t Solve Agreement.</a>Opening section</td><td>1st</td><td>3rd</td></tr>
+        <tr><td><a href="https://sulagnasasmal.github.io/blog/posts/federation-solved-discovery-not-agreement/#why-discovery-is-easy-and-agreement-is-hard">Federation Solved Discovery. It Didn’t Solve Agreement.</a>Why discovery is easy and agreement is hard</td><td>6th</td><td>1st</td></tr>
+        <tr><td><a href="https://sulagnasasmal.github.io/blog/posts/documentation-is-an-interface-we-keep-building-it-like-a-library/#the-uncomfortable-questions">Documentation Is an Interface</a>The uncomfortable questions</td><td>3rd</td><td>13th</td></tr>
+        <tr><td><a href="https://sulagnasasmal.github.io/blog/posts/the-docs-page-is-the-backend-now/#the-shape-of-it">The Docs Page Is the Backend Now</a>The shape of it</td><td>29th</td><td>2nd</td></tr>
+        <tr><td><a href="https://sulagnasasmal.github.io/blog/posts/progressive-disclosure-documentation-ux/#a-question-hierarchy-not-a-content-hierarchy">Progressive Disclosure Is Not What You Think</a>A question hierarchy, not a content hierarchy</td><td>7th</td><td>17th</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="after-table">The first two passages answer the question. The other three are related but weaker, so the model is told to skip sources that don’t help. The fourth shows why there are two searches: the meaning search put it 29th, but the word search put it 2nd.</p>
+    <p class="more"><button class="btn" type="button" data-ask="What happens when two sources give an AI agent conflicting answers?">Ask this question in the chat</button></p>
+  </div>
+</section>
+
+<section class="section" id="choices">
+  <div class="wrap">
+    <div class="section-head"><h2>The main design choices</h2></div>
+    <dl class="defs choices">
+      <div><dt>Split at headings</dt><dd>A heading already marks one topic, so each passage makes sense alone and can link to the right place on the page. Pages with few headings give weaker passages.</dd></div>
+      <div><dt>A small search model</dt><dd>The meaning search uses <a href="https://huggingface.co/minishlab/potion-base-8M">potion-base-8M</a>, an open model shrunk to 7.6 MB. It runs inside the chat’s own code, so there is no extra service or cost. Larger models understand longer questions better.</dd></div>
+      <div><dt>No vector database</dt><dd>With about 1,300 passages, comparing the question with every one takes a few milliseconds. A database would only start to pay off with far more content.</dd></div>
+      <div><dt>A fixed brief</dt><dd>My roles, skills and project names go to the model with every question, so basic answers never depend on the search.</dd></div>
+      <div><dt>Two answer models</dt><dd>GPT-OSS 120B on Groq writes the answer. If it’s busy or unavailable, GPT-OSS 20B takes over.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="section mint" id="results">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>How well the search works</h2>
+      <p>I test the search with 50 questions. Each one is labelled with the pages that hold the answer.</p>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Search test results">
+    <table>
+      <thead><tr><th>Search</th><th>Right page first</th><th>Right page in the top five</th></tr></thead>
+      <tbody>
+        <tr><td>By words only</td><td>40 of 50</td><td>47 of 50</td></tr>
+        <tr><td>By meaning only</td><td>37 of 50</td><td>49 of 50</td></tr>
+        <tr><td><strong>Both, merged</strong></td><td><strong>41 of 50</strong></td><td><strong>48 of 50</strong></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="after-table">The differences are small. Merging gives the best first result, which matters most because the model leans on it. This test covers the search only, not the wording of the answers, and the questions were written by someone who knows the content.</p>
+  </div>
+</section>
+
+<section class="section" id="limits">
+  <div class="wrap">
+    <div class="section-head"><h2>What it can’t do</h2></div>
+    <ul class="bullets">
+      <li>It can still make mistakes. The rules and sources lower the risk, so check the linked page when a detail matters.</li>
+      <li>It doesn’t notice when two of my pages disagree.</li>
+      <li>It knows a new post only after the index is rebuilt.</li>
+      <li>It can’t read pages that draw their text with JavaScript. It knows DocCraft AI, DocQuery, DocPulse and SpecFlow only from my project list and blog.</li>
+      <li>The product docs it searches describe fictional products. They aren’t legal or financial advice.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section lilac" id="study">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Study notes</h2>
+      <p>The terms and questions that come up most when people talk about RAG, answered with this chat as the example.</p>
+    </div>
+    <div class="study">
+      <div>
+        <h3>Terms</h3>
+        <dl class="terms">
+          <div><dt>RAG</dt><dd>Retrieval-augmented generation. Search first, then let a language model answer from the results.</dd></div>
+          <div><dt>Passage, or chunk</dt><dd>A short piece of a page. The search returns passages, not whole pages.</dd></div>
+          <div><dt>Embedding</dt><dd>A list of numbers that stands for the meaning of a text. Texts with similar meanings get similar numbers.</dd></div>
+          <div><dt>Vector search</dt><dd>Comparing the question’s embedding with every passage’s embedding to find the closest ones.</dd></div>
+          <div><dt>BM25</dt><dd>A word search that scores rare matching words higher and common ones lower.</dd></div>
+          <div><dt>Hybrid search</dt><dd>Using a vector search and a word search together.</dd></div>
+          <div><dt>Reciprocal rank fusion</dt><dd>A way to merge two rankings. A passage earns points for a high place in either list, and the most when it’s high in both.</dd></div>
+          <div><dt>Grounding</dt><dd>Making the model answer from given sources instead of from its own memory.</dd></div>
+        </dl>
+      </div>
+      <div>
+        <h3>Questions people ask</h3>
+        <details><summary>Why not send all the content with every question?</summary><p>The pages add up to about 90,000 words. Sending them all each time would be slow and costly, and details are easy to miss in that much text. Five passages are usually enough.</p></details>
+        <details><summary>Why not train the model on the content instead?</summary><p>Training changes how a model writes more reliably than what it knows. It can’t point to a source, and it would have to be repeated after every edit. With RAG, I rebuild the index.</p></details>
+        <details><summary>Why search in two ways?</summary><p>They fail differently. The meaning search links “false alarms” to “false positives”. The word search finds exact names and codes that the small model doesn’t understand well.</p></details>
+        <details><summary>How does it avoid making things up?</summary><p>The model may use only the brief and the passages, and must say when it doesn’t have a detail. The code then removes source numbers that don’t match a real passage, and sources that clearly don’t back up the sentence they follow. That lowers the risk but doesn’t remove it.</p></details>
+        <details><summary>What happens when the content changes?</summary><p>One command reads the pages again and rebuilds the index. Until then, the chat answers from the older text.</p></details>
+        <details><summary>What if two sources disagree?</summary><p>This chat doesn’t detect that. Retrieval finds relevant text, not agreed text. I wrote about the problem in <a href="https://sulagnasasmal.github.io/blog/posts/federation-solved-discovery-not-agreement/">Federation Solved Discovery. It Didn’t Solve Agreement.</a></p></details>
+        <details><summary>How is this different from DocQuery?</summary><p>DocQuery is a separate project built with Python, LangChain, FAISS and OpenAI, and its public demo shows prepared answers. Ask Sulagna answers live, with a search written for this site.</p></details>
+        <details><summary>What would improve it next?</summary><p>Rebuilding the index automatically when a post goes live, testing the answers as well as the search, and adding a second model that re-orders the passages before they’re sent.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="code">
+  <div class="wrap">
+    <div class="section-head"><h2>Where each step lives in the code</h2></div>
+    <dl class="defs choices">
+      <div><dt><a href="https://github.com/SulagnaSasmal/sulagnasasmal-site/blob/main/scripts/read-pages.mjs">read-pages.mjs</a></dt><dd>Reads the pages and splits them into passages</dd></div>
+      <div><dt><a href="https://github.com/SulagnaSasmal/sulagnasasmal-site/blob/main/scripts/build-index.mjs">build-index.mjs</a></dt><dd>Builds and saves the index</dd></div>
+      <div><dt><a href="https://github.com/SulagnaSasmal/sulagnasasmal-site/blob/main/api/_rag/embed.js">embed.js</a></dt><dd>Turns text into numbers</dd></div>
+      <div><dt><a href="https://github.com/SulagnaSasmal/sulagnasasmal-site/blob/main/api/_rag/search.js">search.js</a></dt><dd>Runs both searches and merges them</dd></div>
+      <div><dt><a href="https://github.com/SulagnaSasmal/sulagnasasmal-site/blob/main/api/chat.js">chat.js</a></dt><dd>Writes the prompt, calls the model and checks the sources</dd></div>
+      <div><dt><a href="https://github.com/SulagnaSasmal/sulagnasasmal-site/blob/main/scripts/eval-search.mjs">eval-search.mjs</a></dt><dd>Runs the 50 test questions</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="band contact" id="contact">
+  <div class="wrap">
+    <h2>Let’s talk documentation</h2>
+    <p>Questions about a project, a tool or how I work? Email is the quickest way to reach me.</p>
+    <div class="btns">
+      <a class="btn btn-main" href="mailto:sulagna.sasmal@gmail.com">Email me</a>
+      <a class="btn" href="https://www.linkedin.com/in/sulagnasasmal/" rel="me">Message me on LinkedIn</a>
+      <a class="btn" href="Sulagna-Sasmal-CV.pdf" download>Download CV (PDF)</a>
+    </div>
+    <p class="direct"><a href="mailto:sulagna.sasmal@gmail.com">sulagna.sasmal@gmail.com</a> · <a href="tel:+919890267895">+91 98902 67895</a> · Pune and Bengaluru, India</p>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <ul>
+      <li><a href="portfolio.html">All projects</a></li>
+      <li><a href="ask-sulagna.html">How Ask Sulagna works</a></li>
+      <li><a href="https://sulagnasasmal.github.io/blog/">Blog</a></li>
+      <li><a href="https://sulagnasasmal.github.io/doc-portal/">DOC Portal</a></li>
+      <li><a href="https://sulagnasasmal.github.io/ai-doc-tools/">AI tools portal</a></li>
+      <li><a href="https://github.com/SulagnaSasmal" rel="me">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/sulagnasasmal/" rel="me">LinkedIn</a></li>
+    </ul>
+    <p>© 2026 Sulagna Sasmal. The writing samples use representative, anonymised data. They aren’t taken from, or affiliated with, any current or former employer.</p>
+  </div>
+</footer>
+
+<button class="chat-toggle" id="chat-toggle" type="button" aria-expanded="false" aria-controls="chat" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4.5 4v-4H4z"/></svg>
+  <span>Ask Sulagna</span>
+</button>
+<div class="chat" id="chat" role="dialog" aria-labelledby="chat-title" hidden>
+  <div class="chat-head">
+    <h2 id="chat-title">Ask Sulagna</h2>
+    <button class="icon-btn" id="chat-close" type="button" aria-label="Close chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="chat-log" id="chat-log" aria-live="polite">
+    <div class="msg bot">Hi. I’m an AI assistant. I search Sulagna’s portfolio, blog and sample docs, then answer with sources.</div>
+    <div class="chat-ideas" id="chat-ideas">
+      <button type="button">What is her current role?</button>
+      <button type="button">Show me her API documentation</button>
+      <button type="button">What does she think about AI and documentation?</button>
+      <button type="button">Has she led a team?</button>
+    </div>
+  </div>
+  <form class="chat-form" id="chat-form">
+    <label class="sr" for="chat-input">Your question</label>
+    <input id="chat-input" type="text" placeholder="Type a question" autocomplete="off" maxlength="400" required>
+    <button type="submit">Ask</button>
+  </form>
+</div>
+
+<script src="assets/site.js" defer></script>
+</body>
+</html>
