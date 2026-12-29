@@ -41,10 +41,14 @@ export function updateList(html, posts) {
   return html.replace(list, () => updated);
 }
 
-async function main() {
+export async function fetchPosts() {
   const res = await fetch(FEED);
   if (!res.ok) throw new Error(`The blog feed returned HTTP ${res.status}.`);
-  const posts = readFeed(await res.text());
+  return readFeed(await res.text());
+}
+
+async function main() {
+  const posts = await fetchPosts();
 
   const html = await readFile('index.html', 'utf8');
   const updated = updateList(html, posts);

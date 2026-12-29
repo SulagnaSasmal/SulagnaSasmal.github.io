@@ -4,13 +4,14 @@ import { writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { SOURCES } from './sources.mjs';
 import { readSource } from './read-pages.mjs';
-import { KEY_POINTS } from './key-points.mjs';
+import { KEY_POINTS, newestPost } from './key-points.mjs';
+import { fetchPosts } from './update-blog.mjs';
 
 const { embed } = createRequire(import.meta.url)('../api/_rag/embed.js');
 const passages = [], vectors = [];
 
 // Read the sources at the same time, then keep them in their listed order.
-const read = await Promise.all(SOURCES.map(readSource));
+const [posts, ...read] = await Promise.all([fetchPosts(), ...SOURCES.map(readSource)]);
 for (const [s, source] of SOURCES.entries()) {
   const { pages, passages: found } = read[s];
   if (!found.length) throw new Error(`No text found for ${source.name}. The old index is unchanged.`);
@@ -19,6 +20,10 @@ for (const [s, source] of SOURCES.entries()) {
     const url = id ? `${page}#${id}` : page;
     if (!pageUrls.has(url)) throw new Error(`A key point links to a missing section: ${url}`);
     found.push({ ...point, url });
+  }
+  if (source.name === 'Blog') {
+    if (!found.some(p => p.url.startsWith(posts[0].url))) throw new Error(`The newest post wasn't read: ${posts[0].url}`);
+    found.push(newestPost(posts[0]));
   }
   for (const { title, heading, url, text } of found) {
     passages.push({ s, title, heading, url, text });
