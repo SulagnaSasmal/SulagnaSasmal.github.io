@@ -132,6 +132,8 @@ function citeSources(reply, found) {
       if (!order.some(s => s.url.split('#')[0] === page)) order.push(source);
       return `[${order.findIndex(s => s.url.split('#')[0] === page) + 1}]`;
     }).join(''))
+    // The model sometimes cites a section of the brief, such as 【EXPERIENCE】. Visitors can't open that, so drop it.
+    .replace(/\s*(?:【[^】]*】|\[(?:about|experience|documentation samples|tools built|this chat|skills|certifications|education|facts)\](?!\())/gi, '')
     .replace(/(\[\d+\])\1+/g, '$1')
     .replace(/ +([.,;])/g, '$1');
   return {
