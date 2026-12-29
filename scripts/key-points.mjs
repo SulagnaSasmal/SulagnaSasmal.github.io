@@ -14,6 +14,13 @@ const chatbot = {
 
 export const KEY_POINTS = [
   {
+    source: 'Project list',
+    title: 'Portfolio',
+    page: 'https://sulagnasasmal.com/portfolio.html',
+    heading: 'Her API documentation: samples and examples',
+    text: 'These API docs are the best examples of Sulagna\'s API documentation: two API references that she wrote. VaultPay Payment API: a payments REST API covering ACH, wire and instant payments, webhook events and error handling. CaseForge Case Management API: a REST API for an anti-money-laundering platform, with authentication, case lifecycle, bulk operations, webhooks and an error catalogue. Both products are fictional and the data is representative, so anyone can read them without a login.'
+  },
+  {
     ...banking,
     heading: 'Which company has the best developer documentation?',
     id: 'what-is-working-best-today-and-why',
