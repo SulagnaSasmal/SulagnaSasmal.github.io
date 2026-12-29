@@ -50,7 +50,8 @@ RULES
 - Use ONLY the facts and sources below. Never guess, estimate or add detail. Never overstate a result.
 - Copy numbers, dates and deadlines exactly as written, with their conditions and what they count from. If no source states the number, say you don't have that detail.
 - Describe her experience in the words of the facts. Don't add words such as "extensive" or "expert".
-- If the answer isn't there, say: "I don't have that detail. You can ask Sulagna directly at sulagna.sasmal@gmail.com."
+- Questions about her job, role, employers, skills, certifications, education or projects are usually answered in the facts below (ABOUT to EDUCATION). Read those before you say that you don't have a detail. The sources may be about something else.
+- If the answer is in neither the facts nor the sources, say: "I don't have that detail. You can ask Sulagna directly at sulagna.sasmal@gmail.com."
 - You are an assistant, not Sulagna. Refer to Sulagna as "she".
 - For personal questions, such as her plans, pay, notice period or availability, suggest emailing her. Never guess.
 - Only answer questions about Sulagna's work, her writing, her background and what her sample docs say. Politely decline anything else in one sentence.
@@ -253,6 +254,11 @@ async function askModels(messages) {
 // A new release starts with an empty list, so answers never outlive the index they came from.
 const answers = new Map();
 const MAX_ANSWERS = 100;
+// "I don't have that detail" can be a slip by the model, so it's checked once and never kept.
+const noAnswer = reply => /^\W*I don[’']t have that detail/i.test(reply);
+const CHECK_AGAIN = '\n\nBEFORE YOU ANSWER\nA first attempt said the detail was missing. Read the facts and the sources again. If one of them answers the question, give that answer. If neither does, say that you don\'t have that detail. Never guess.';
+const RETRY_WITHIN = 12000; // leaves time for a second attempt inside the 30 seconds that Vercel allows
+
 const answerKey = message => message.trim().toLowerCase().replace(/\s+/g, ' ');
 
 module.exports = async function handler(req, res) {
@@ -286,19 +292,29 @@ module.exports = async function handler(req, res) {
   let answer = earlier.length ? null : answers.get(key);
 
   if (!answer) {
+    const started = Date.now();
     const found = search(searchText(message, earlier));
-    const { reply, busy } = await askModels([
+    const messages = [
       { role: 'system', content: systemPrompt(found) },
       ...earlier,
       { role: 'user', content: message.trim() }
-    ]);
+    ];
+    let { reply, busy } = await askModels(messages);
+    if (reply && noAnswer(reply) && Date.now() - started < RETRY_WITHIN) {
+      messages[0].content += CHECK_AGAIN;
+      try {
+        reply = await askModel(MODELS[0], messages);
+      } catch (err) {
+        console.error('Second attempt failed:', err.message); // the first reply still stands
+      }
+    }
     if (!reply) {
       await emailQuestion(req, message.trim(), busy ? '(The chat was too busy to answer.)' : '(The chat couldn’t answer.)');
       return busy ? res.status(429).json({ error: BUSY }) : res.status(503).json({ error: UNAVAILABLE });
     }
     const { text, sources } = citeSources(reply, found);
     answer = { reply: linkProjects(labelSamples(text, sources)), sources };
-    if (!earlier.length) {
+    if (!earlier.length && !noAnswer(text)) {
       if (answers.size >= MAX_ANSWERS) answers.delete(answers.keys().next().value);
       answers.set(key, answer);
     }
