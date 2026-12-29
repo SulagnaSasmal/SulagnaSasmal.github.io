@@ -3,6 +3,6 @@
   "outputDirectory": ".",
   "framework": null,
   "functions": {
-    "api/chat.js": { "includeFiles": "api/_rag/**" }
+    "api/chat.js": { "includeFiles": "api/_rag/**", "maxDuration": 30 }
   }
 }

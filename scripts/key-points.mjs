@@ -18,5 +18,12 @@ export const KEY_POINTS = [
     heading: 'Should developer documentation be behind a login?',
     id: 'what-is-working-best-today-and-why',
     text: 'Sulagna would not copy the practice of keeping all documentation behind a login. She understands why core banking vendors do it, because deals are large and sales cycles are long. But when a portal is gated, an AI assistant can only work from what is public.'
+  },
+  {
+    source: 'AML Compliance Training',
+    title: 'Module 4: SAR Filing',
+    page: 'https://sulagnasasmal.github.io/aml-compliance-training/module-sar.html', // its sections have no anchors
+    heading: 'How many days do banks have to file a SAR?',
+    text: 'Banks must file a suspicious activity report (SAR) within 30 calendar days from the date they initially detect a basis for filing. If no suspect is identified, the deadline extends to 60 calendar days.'
   }
 ];

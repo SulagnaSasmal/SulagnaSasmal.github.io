@@ -16,7 +16,7 @@ for (const [s, source] of SOURCES.entries()) {
   if (!found.length) throw new Error(`No text found for ${source.name}. The old index is unchanged.`);
   const pageUrls = new Set(found.map(p => p.url));
   for (const { page, id, ...point } of KEY_POINTS.filter(k => k.source === source.name)) {
-    const url = `${page}#${id}`;
+    const url = id ? `${page}#${id}` : page;
     if (!pageUrls.has(url)) throw new Error(`A key point links to a missing section: ${url}`);
     found.push({ ...point, url });
   }

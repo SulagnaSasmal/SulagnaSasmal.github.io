@@ -15,6 +15,7 @@ const ALLOWED_ORIGINS = [
   /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/
 ];
 
+const BUSY = 'A lot of people are asking questions right now. Please try again in a minute.';
 const UNAVAILABLE = 'The chat isn’t available right now. Please email sulagna.sasmal@gmail.com instead.';
 
 // Projects the chat can name. Links are added to the answer by linkProjects(), so the model doesn't need them.
@@ -47,6 +48,8 @@ const BRIEF = `You are "Ask Sulagna", an AI assistant on Sulagna Sasmal's portfo
 
 RULES
 - Use ONLY the facts and sources below. Never guess, estimate or add detail. Never overstate a result.
+- Copy numbers, dates and deadlines exactly as written, with their conditions and what they count from. If no source states the number, say you don't have that detail.
+- Describe her experience in the words of the facts. Don't add words such as "extensive" or "expert".
 - If the answer isn't there, say: "I don't have that detail. You can ask Sulagna directly at sulagna.sasmal@gmail.com."
 - You are an assistant, not Sulagna. Refer to Sulagna as "she".
 - For personal questions, such as her plans, pay, notice period or availability, suggest emailing her. Never guess.
@@ -136,6 +139,12 @@ function citeSources(reply, found) {
   };
 }
 
+// The model doesn't always say that an answer comes from sample docs, so make sure of it here.
+function labelSamples(text, sources) {
+  if (!sources.some(s => s.title.includes('(sample docs)')) || /sample docs/i.test(text)) return text;
+  return `${text}\n\nThis comes from her sample docs for fictional products. It isn’t legal or financial advice.`;
+}
+
 // The model sometimes names a project without linking it, so add any missing links here.
 function linkProjects(reply) {
   return [...SAMPLES, ...TOOLS].reduce((text, [name, , url]) => {
@@ -175,7 +184,11 @@ async function askModel(model, messages) {
     signal: AbortSignal.timeout(8000)
   });
   const data = await res.json();
-  if (!res.ok || data.error) throw new Error(data.error?.message || `HTTP ${res.status}`);
+  if (!res.ok || data.error) {
+    const err = new Error(data.error?.message || `HTTP ${res.status}`);
+    if (res.status === 429) err.retryAfter = Number(res.headers.get('retry-after')) || 60;
+    throw err;
+  }
   const reply = data.choices?.[0]?.message?.content?.trim();
   if (!reply) throw new Error('Empty reply');
   // The model likes special spaces and hyphens, which stop project names from matching.
@@ -209,6 +222,39 @@ async function emailQuestion(req, question, answer) {
   }
 }
 
+// Tries each model once. If all of them are over their per-minute allowance, waits for the first to
+// free up and tries that one again, but only when the wait is short enough for the visitor.
+const MAX_WAIT = 7;
+async function askModels(messages) {
+  const waits = [];
+  for (const model of MODELS) {
+    try {
+      return { reply: await askModel(model, messages) };
+    } catch (err) {
+      // Details go to the Vercel log only. Visitors never see them.
+      console.error(`Chat failed on ${model}:`, err.message);
+      if (err.retryAfter) waits.push({ model, seconds: err.retryAfter });
+    }
+  }
+  const next = waits.sort((a, b) => a.seconds - b.seconds)[0];
+  if (!next) return { busy: false };
+  if (next.seconds <= MAX_WAIT) {
+    await new Promise(done => setTimeout(done, next.seconds * 1000));
+    try {
+      return { reply: await askModel(next.model, messages) };
+    } catch (err) {
+      console.error(`Chat failed again on ${next.model}:`, err.message);
+    }
+  }
+  return { busy: true };
+}
+
+// Many visitors click the same suggested questions, so keep the answers to first questions for a while.
+// A new release starts with an empty list, so answers never outlive the index they came from.
+const answers = new Map();
+const MAX_ANSWERS = 100;
+const answerKey = message => message.trim().toLowerCase().replace(/\s+/g, ' ');
+
 module.exports = async function handler(req, res) {
   const origin = req.headers.origin || '';
   res.setHeader('Vary', 'Origin');
@@ -236,23 +282,28 @@ module.exports = async function handler(req, res) {
   }
 
   const earlier = cleanHistory(history);
-  const found = search(searchText(message, earlier));
-  const messages = [
-    { role: 'system', content: systemPrompt(found) },
-    ...earlier,
-    { role: 'user', content: message.trim() }
-  ];
+  const key = answerKey(message);
+  let answer = earlier.length ? null : answers.get(key);
 
-  for (const model of MODELS) {
-    try {
-      const { text, sources } = citeSources(await askModel(model, messages), found);
-      await emailQuestion(req, message.trim(), text);
-      return res.status(200).json({ reply: linkProjects(text), sources });
-    } catch (err) {
-      // Details go to the Vercel log only. Visitors never see them.
-      console.error(`Chat failed on ${model}:`, err.message);
+  if (!answer) {
+    const found = search(searchText(message, earlier));
+    const { reply, busy } = await askModels([
+      { role: 'system', content: systemPrompt(found) },
+      ...earlier,
+      { role: 'user', content: message.trim() }
+    ]);
+    if (!reply) {
+      await emailQuestion(req, message.trim(), busy ? '(The chat was too busy to answer.)' : '(The chat couldn’t answer.)');
+      return busy ? res.status(429).json({ error: BUSY }) : res.status(503).json({ error: UNAVAILABLE });
+    }
+    const { text, sources } = citeSources(reply, found);
+    answer = { reply: linkProjects(labelSamples(text, sources)), sources };
+    if (!earlier.length) {
+      if (answers.size >= MAX_ANSWERS) answers.delete(answers.keys().next().value);
+      answers.set(key, answer);
     }
   }
-  await emailQuestion(req, message.trim(), '(The chat couldn’t answer.)');
-  return res.status(503).json({ error: UNAVAILABLE });
+
+  await emailQuestion(req, message.trim(), answer.reply);
+  return res.status(200).json(answer);
 };

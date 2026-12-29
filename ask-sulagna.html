@@ -139,12 +139,12 @@
         <tr><td><a href="https://sulagnasasmal.github.io/blog/posts/federation-solved-discovery-not-agreement/">Federation Solved Discovery. It Didn’t Solve Agreement.</a>Opening section</td><td>1st</td><td>3rd</td></tr>
         <tr><td><a href="https://sulagnasasmal.github.io/blog/posts/federation-solved-discovery-not-agreement/#why-discovery-is-easy-and-agreement-is-hard">Federation Solved Discovery. It Didn’t Solve Agreement.</a>Why discovery is easy and agreement is hard</td><td>6th</td><td>1st</td></tr>
         <tr><td><a href="https://sulagnasasmal.github.io/blog/posts/documentation-is-an-interface-we-keep-building-it-like-a-library/#the-uncomfortable-questions">Documentation Is an Interface</a>The uncomfortable questions</td><td>3rd</td><td>14th</td></tr>
-        <tr><td><a href="https://sulagnasasmal.github.io/blog/posts/the-docs-page-is-the-backend-now/#the-shape-of-it">The Docs Page Is the Backend Now</a>The shape of it</td><td>30th</td><td>2nd</td></tr>
-        <tr><td><a href="https://sulagnasasmal.github.io/blog/posts/progressive-disclosure-documentation-ux/#a-question-hierarchy-not-a-content-hierarchy">Progressive Disclosure Is Not What You Think</a>A question hierarchy, not a content hierarchy</td><td>7th</td><td>19th</td></tr>
+        <tr><td><a href="https://sulagnasasmal.github.io/blog/posts/the-docs-page-is-the-backend-now/#the-shape-of-it">The Docs Page Is the Backend Now</a>The shape of it</td><td>29th</td><td>2nd</td></tr>
+        <tr><td><a href="https://sulagnasasmal.github.io/blog/posts/progressive-disclosure-documentation-ux/#the-disclosure-by-surface-matrix">Progressive Disclosure Is Not What You Think</a>The disclosure-by-surface matrix</td><td>16th</td><td>8th</td></tr>
       </tbody>
     </table>
     </div>
-    <p class="after-table">The first two passages answer the question. The other three are related but weaker, so the model is told to skip sources that don’t help. The fourth shows why there are two searches: the meaning search put it 30th, but the word search put it 2nd.</p>
+    <p class="after-table">The first two passages answer the question. The other three are related but weaker, so the model is told to skip sources that don’t help. The fourth shows why there are two searches: the meaning search put it 29th, but the word search put it 2nd.</p>
     <p class="more"><button class="btn" type="button" data-ask="What happens when two sources give an AI agent conflicting answers?">Ask this question in the chat</button></p>
   </div>
 </section>
@@ -172,9 +172,9 @@
     <table>
       <thead><tr><th>Search</th><th>Right page first</th><th>Right page in the top five</th></tr></thead>
       <tbody>
-        <tr><td>By words only</td><td>39 of 50</td><td>47 of 50</td></tr>
+        <tr><td>By words only</td><td>40 of 50</td><td>47 of 50</td></tr>
         <tr><td>By meaning only</td><td>36 of 50</td><td>49 of 50</td></tr>
-        <tr><td><strong>Both, merged</strong></td><td><strong>41 of 50</strong></td><td><strong>47 of 50</strong></td></tr>
+        <tr><td><strong>Both, merged</strong></td><td><strong>41 of 50</strong></td><td><strong>48 of 50</strong></td></tr>
       </tbody>
     </table>
     </div>
@@ -188,7 +188,8 @@
     <ul class="bullets">
       <li>It can still make mistakes. The rules and sources lower the risk, so check the linked page when a detail matters.</li>
       <li>It doesn’t notice when two of my pages disagree.</li>
-      <li>It knows a new post only after the index is rebuilt.</li>
+      <li>A daily job adds new blog posts to the index, so it can be a day or so behind.</li>
+      <li>It runs on a free AI allowance. When many people ask at once, it may ask you to try again in a minute.</li>
       <li>It can find the right page but miss the part that answers the question. When I notice that, I add a short key point that states the answer in plain words and links to the right section.</li>
       <li>It can’t read pages that draw their text with JavaScript. It knows DocCraft AI, DocQuery, DocPulse and SpecFlow only from my project list and blog.</li>
       <li>The product docs it searches describe fictional products. They aren’t legal or financial advice.</li>
@@ -222,11 +223,11 @@
         <details><summary>Why not train the model on the content instead?</summary><p>Training changes how a model writes more reliably than what it knows. It can’t point to a source, and it would have to be repeated after every edit. With RAG, I rebuild the index.</p></details>
         <details><summary>Why search in two ways?</summary><p>They fail differently. The meaning search links “false alarms” to “false positives”. The word search finds exact names and codes that the small model doesn’t understand well.</p></details>
         <details><summary>How does it avoid making things up?</summary><p>The model may use only the brief and the passages, and must say when it doesn’t have a detail. The code then removes source numbers that don’t match a real passage, and sources that clearly don’t back up the sentence they follow. That lowers the risk but doesn’t remove it.</p></details>
-        <details><summary>What happens when the content changes?</summary><p>One command reads the pages again and rebuilds the index. Until then, the chat answers from the older text.</p></details>
+        <details><summary>What happens when the content changes?</summary><p>A daily job rebuilds the index when there’s a new blog post. For other changes, I run one command that reads the pages again. Until then, the chat answers from the older text.</p></details>
         <details><summary>What happens to my question?</summary><p>Groq runs the AI model that answers it. I also receive the question and answer by email through Resend, with your IP address and approximate location. I use them to improve the chat. I only learn your name or email if you choose to give them. To have your questions deleted, email me.</p></details>
         <details><summary>What if two sources disagree?</summary><p>This chat doesn’t detect that. Retrieval finds relevant text, not agreed text. I wrote about the problem in <a href="https://sulagnasasmal.github.io/blog/posts/federation-solved-discovery-not-agreement/">Federation Solved Discovery. It Didn’t Solve Agreement.</a></p></details>
         <details><summary>How is this different from DocQuery?</summary><p>DocQuery is a separate project built with Python, LangChain, FAISS and OpenAI, and its public demo shows prepared answers. Ask Sulagna answers live, with a search written for this site.</p></details>
-        <details><summary>What would improve it next?</summary><p>Rebuilding the index automatically when a post goes live, testing the answers as well as the search, and adding a second model that re-orders the passages before they’re sent.</p></details>
+        <details><summary>What would improve it next?</summary><p>Testing the answers as well as the search every time something changes, and adding a second model that re-orders the passages before they’re sent.</p></details>
       </div>
     </div>
   </div>
