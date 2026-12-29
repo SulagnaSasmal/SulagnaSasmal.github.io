@@ -249,6 +249,21 @@ a.shot:hover img, .project:hover .shot img { transform: scale(1.025); }
 .credentials small { display: block; font-size: .9375rem; color: var(--muted); }
 
 /* Contact and footer */
+/* Talk to me about */
+.talk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.talk li { padding: 1.6rem 1.5rem; border-radius: 14px; background: var(--sky); }
+.talk li:nth-child(2) { background: var(--apricot); }
+.talk li:nth-child(3) { background: var(--lilac); }
+.talk li:nth-child(4) { background: var(--mint); }
+.talk li:nth-child(5) { background: var(--rose); }
+.talk p { margin-top: .5rem; }
+.talk-wide { grid-column: span 2; }
+.talk-wide h3 { font-size: 1.75rem; }
+.talk-wide p { max-width: 32rem; font-size: 1.1875rem; }
+.talk button { padding: 0; border: 0; background: none; color: var(--link); text-decoration: underline; text-underline-offset: .2em; }
+@media (max-width: 900px) { .talk { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .talk { grid-template-columns: minmax(0, 1fr); } .talk-wide { grid-column: auto; } }
+
 .contact { padding-block: var(--section); }
 .contact h2 { font-size: clamp(2.1rem, 4.6vw, 3.5rem); letter-spacing: -.03em; }
 .contact p { max-width: 38rem; margin: 1.1rem 0 1.9rem; font-size: 1.1875rem; color: var(--muted); }
