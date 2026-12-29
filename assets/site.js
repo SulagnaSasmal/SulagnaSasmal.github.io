@@ -64,6 +64,40 @@
     });
   }
 
+  // Contact form. api/contact.js emails the details to Sulagna. Analytics only learns that a form was sent.
+  var contact = document.getElementById('contact-form');
+  if (contact) {
+    var CONTACT_API = /\.vercel\.app$/.test(location.hostname) ? '/api/contact' : 'https://sulagnasasmal-site.vercel.app/api/contact';
+    var status = document.getElementById('contact-status');
+    var submit = contact.querySelector('[type="submit"]');
+    contact.hidden = false;
+    contact.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (submit.disabled) return;
+      var fields = {};
+      new FormData(contact).forEach(function (value, key) { fields[key] = value; });
+      submit.disabled = true;
+      status.textContent = 'Sending…';
+      var timeout = new AbortController();
+      var timer = setTimeout(function () { timeout.abort(); }, 15000);
+      fetch(CONTACT_API, {
+        signal: timeout.signal,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(fields)
+      }).then(function (r) {
+        if (!r.ok) throw new Error(r.status === 400 ? 'check' : 'failed');
+        contact.reset();
+        status.textContent = 'Thank you. Your details are on their way to me.';
+        if (window.gtag) window.gtag('event', 'contact_form_sent');
+      }).catch(function (err) {
+        status.textContent = err.message === 'check'
+          ? 'Please check your email address and try again.'
+          : 'That didn’t send. Please email me at sulagna.sasmal@gmail.com instead.';
+      }).finally(function () { clearTimeout(timer); submit.disabled = false; });
+    });
+  }
+
   // Ask Sulagna chat. The answers come from api/chat.js.
   var chat = document.getElementById('chat');
   if (!chat) return;

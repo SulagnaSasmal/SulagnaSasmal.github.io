@@ -253,6 +253,18 @@ a.shot:hover img, .project:hover .shot img { transform: scale(1.025); }
 .contact h2 { font-size: clamp(2.1rem, 4.6vw, 3.5rem); letter-spacing: -.03em; }
 .contact p { max-width: 38rem; margin: 1.1rem 0 1.9rem; font-size: 1.1875rem; color: var(--muted); }
 .contact .direct { margin: 1.6rem 0 0; font-size: 1.0625rem; }
+.contact-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.1rem 1.25rem; max-width: 46rem; margin-top: 2.75rem; }
+.contact-form[hidden] { display: none; }
+.contact-form h3, .contact-form .wide { grid-column: 1 / -1; }
+.contact-form .field { display: flex; flex-direction: column; gap: .35rem; }
+.contact-form label { font-weight: 650; }
+.contact-form input, .contact-form select, .contact-form textarea { width: 100%; min-height: 48px; padding: .55rem .85rem; border: 1px solid var(--muted); border-radius: var(--radius); background: var(--page); color: var(--ink); font: inherit; }
+.contact-form textarea { resize: vertical; }
+.contact-form .privacy, .contact-form .status { margin: 0; font-size: 1rem; }
+.contact-form .status { min-height: 1.6em; color: var(--ink); }
+.contact-form .btn { justify-self: start; font: inherit; font-weight: 650; cursor: pointer; }
+.contact-form .btn:disabled { opacity: .55; cursor: wait; }
+.contact-form .trap { position: absolute; left: -9999px; }
 .site-footer { padding-block: 2rem 6rem; color: var(--muted); font-size: .9375rem; }
 .site-footer ul { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-bottom: 1.1rem; }
 .site-footer li a { display: inline-block; padding-block: .45rem; color: var(--ink); }
