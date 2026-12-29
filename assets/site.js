@@ -64,10 +64,29 @@
     });
   }
 
-  // Contact form. api/contact.js emails the details to Sulagna. Analytics only learns that a form was sent.
+  // api/contact.js emails these details to Sulagna. The contact form and the chat both use it.
+  function sendDetails(fields) {
+    var api = /\.vercel\.app$/.test(location.hostname) ? '/api/contact' : 'https://sulagnasasmal-site.vercel.app/api/contact';
+    var timeout = new AbortController();
+    var timer = setTimeout(function () { timeout.abort(); }, 15000);
+    return fetch(api, {
+      signal: timeout.signal,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(fields)
+    }).then(function (r) {
+      if (!r.ok) throw new Error(r.status === 400 ? 'check' : 'failed');
+    }).finally(function () { clearTimeout(timer); });
+  }
+  function sendProblem(err) {
+    return err.message === 'check'
+      ? 'Please check your email address and try again.'
+      : 'That didn’t send. Please email me at sulagna.sasmal@gmail.com instead.';
+  }
+
+  // Contact form. Analytics only learns that a form was sent.
   var contact = document.getElementById('contact-form');
   if (contact) {
-    var CONTACT_API = /\.vercel\.app$/.test(location.hostname) ? '/api/contact' : 'https://sulagnasasmal-site.vercel.app/api/contact';
     var status = document.getElementById('contact-status');
     var submit = contact.querySelector('[type="submit"]');
     contact.hidden = false;
@@ -78,23 +97,13 @@
       new FormData(contact).forEach(function (value, key) { fields[key] = value; });
       submit.disabled = true;
       status.textContent = 'Sending…';
-      var timeout = new AbortController();
-      var timer = setTimeout(function () { timeout.abort(); }, 15000);
-      fetch(CONTACT_API, {
-        signal: timeout.signal,
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(fields)
-      }).then(function (r) {
-        if (!r.ok) throw new Error(r.status === 400 ? 'check' : 'failed');
+      sendDetails(fields).then(function () {
         contact.reset();
         status.textContent = 'Thank you. Your details are on their way to me.';
         if (window.gtag) window.gtag('event', 'contact_form_sent');
       }).catch(function (err) {
-        status.textContent = err.message === 'check'
-          ? 'Please check your email address and try again.'
-          : 'That didn’t send. Please email me at sulagna.sasmal@gmail.com instead.';
-      }).finally(function () { clearTimeout(timer); submit.disabled = false; });
+        status.textContent = sendProblem(err);
+      }).finally(function () { submit.disabled = false; });
     });
   }
 
@@ -112,6 +121,13 @@
   var send = form.querySelector('button');
   var ideas = document.getElementById('chat-ideas');
   var history = [];
+  var asked = [];
+
+  // Visitors must see this before they ask anything. Keep it in step with what api/chat.js emails.
+  var notice = document.createElement('p');
+  notice.className = 'chat-notice';
+  notice.textContent = 'Sulagna receives each question and answer, with your IP address and approximate location, to improve this chat. Please don’t share private details.';
+  form.before(notice);
 
   toggle.hidden = false;
   function setChat(open) {
@@ -121,7 +137,7 @@
   }
   toggle.addEventListener('click', function () { setChat(chat.hidden); });
   document.querySelectorAll('[data-ask]').forEach(function (btn) {
-    btn.addEventListener('click', function () { setChat(true); ask(btn.dataset.ask); });
+    btn.addEventListener('click', function () { setChat(true); input.value = btn.dataset.ask; }); // not sent yet, so the notice comes first
   });
   document.getElementById('chat-close').addEventListener('click', function () { setChat(false); });
   chat.addEventListener('keydown', function (e) { if (e.key === 'Escape') setChat(false); });
@@ -138,6 +154,7 @@
     if (!text || send.disabled) return;
     ideas.remove();
     add(text, 'user');
+    asked.push(text);
     input.value = '';
     send.disabled = true;
     var wait = add('Searching her pages…', 'bot');
@@ -147,18 +164,62 @@
       signal: timeout.signal,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: text, history: history.slice(-6) })
+      body: JSON.stringify({ message: text, history: history.slice(-6), notrack: isOwner() })
     }).then(function (r) {
       return r.json().then(function (data) {
+        if (r.status === 429) { wait.textContent = data.error; return; }
         if (!r.ok || !data.reply) throw new Error('No reply');
         wait.remove();
         addSources(add(data.reply, 'bot'), data.sources);
         history.push({ role: 'user', content: text }, { role: 'assistant', content: data.reply });
+        offerFollowUp();
       });
     }).catch(function () {
       wait.remove();
       add('I can’t answer right now. Please email ' + EMAIL + ' and Sulagna will reply to you directly.', 'bot');
     }).finally(function () { clearTimeout(timer); send.disabled = false; input.focus(); });
+  }
+
+  // Set by ?notrack=1 in analytics.js, so Sulagna's own questions aren't emailed.
+  function isOwner() {
+    try { return localStorage.getItem('ss-notrack') === '1'; } catch (e) { return false; }
+  }
+
+  // After the first answer, visitors can choose to leave a name and email.
+  function offerFollowUp() {
+    var box = document.getElementById('follow-up');
+    if (box) { log.appendChild(box); return; } // keep it under the newest answer
+    box = document.createElement('details');
+    box.id = 'follow-up';
+    box.className = 'follow-up';
+    box.innerHTML = '<summary>Want Sulagna to follow up?</summary><form>' +
+      '<label for="fu-name">Name (optional)</label><input id="fu-name" name="name" type="text" autocomplete="name" maxlength="100">' +
+      '<label for="fu-email">Email</label><input id="fu-email" name="email" type="email" autocomplete="email" maxlength="254" required>' +
+      '<p>Your questions from this chat are sent with your details. Sulagna uses them only to reply.</p>' +
+      '<button type="submit">Send</button><p role="status"></p></form>';
+    log.appendChild(box);
+    box.addEventListener('toggle', function () { if (box.open) log.scrollTop = log.scrollHeight; });
+    var details = box.querySelector('form');
+    var button = details.querySelector('button');
+    var status = details.querySelector('[role="status"]');
+    details.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (button.disabled) return;
+      button.disabled = true;
+      status.textContent = 'Sending…';
+      sendDetails({
+        name: details.elements.name.value,
+        email: details.elements.email.value,
+        reason: 'Follow-up from the chat',
+        message: ('Questions asked:\n- ' + asked.join('\n- ')).slice(0, 2000)
+      }).then(function () {
+        details.reset();
+        status.textContent = 'Thank you. Sulagna has your details.';
+        if (window.gtag) window.gtag('event', 'chat_follow_up');
+      }).catch(function (err) {
+        status.textContent = sendProblem(err);
+      }).finally(function () { button.disabled = false; });
+    });
   }
 
   function add(text, who) {

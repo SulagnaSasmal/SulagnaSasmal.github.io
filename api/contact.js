@@ -1,31 +1,18 @@
 // Contact form API. Runs on Vercel and needs the RESEND_API_KEY environment variable.
 // Emails each submission to Sulagna. Nothing is stored here, and personal details are never logged.
-const TO = 'sulagna.sasmal@gmail.com';
-const FROM = 'Portfolio contact form <onboarding@resend.dev>'; // Resend's shared sender. It can only email the account owner.
+const { makeLimit, oneLine, sendEmail } = require('./_shared');
 
 const ALLOWED_ORIGINS = [
   /^https:\/\/(www\.)?sulagnasasmal\.com$/,
   /^https:\/\/sulagnasasmal-site[a-z0-9-]*\.vercel\.app$/,
   /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/
 ];
-const REASONS = ['', 'A job or contract', 'Working together', 'A question about my work', 'Something else'];
+const REASONS = ['', 'A job or contract', 'Working together', 'A question about my work', 'Something else', 'Follow-up from the chat'];
 const LIMITS = { name: 100, email: 254, reason: 40, message: 2000, website: 200 };
 const EMAIL = /^[^\s@<>(),;:"\\[\]]+@[^\s@<>(),;:"\\[\]]+\.[^\s@<>(),;:"\\[\]]{2,}$/;
 
-// A basic limit per visitor. Each server copy keeps its own count, so Resend's daily cap is the final stop.
-const MAX_SENDS = 3;
-const WINDOW_MS = 10 * 60 * 1000;
-const recent = new Map();
-function tooMany(visitor) {
-  const now = Date.now();
-  for (const [key, times] of recent) {
-    if (now - times[times.length - 1] > WINDOW_MS) recent.delete(key);
-  }
-  const times = (recent.get(visitor) || []).filter(t => now - t < WINDOW_MS);
-  if (times.length >= MAX_SENDS) return true;
-  recent.set(visitor, [...times, now]);
-  return false;
-}
+// Resend's daily cap is the final stop.
+const tooMany = makeLimit(3, 10 * 60 * 1000);
 
 // Returns the cleaned fields, or null if anything is the wrong type, too long or not allowed.
 function clean(body) {
@@ -36,7 +23,7 @@ function clean(body) {
     if (typeof value !== 'string' || value.length > max) return null;
     out[field] = value.trim();
   }
-  out.name = out.name.replace(/[\u0000-\u001f\u007f]+/g, ' ');
+  out.name = oneLine(out.name);
   return EMAIL.test(out.email) && REASONS.includes(out.reason) ? out : null;
 }
 
@@ -68,22 +55,13 @@ module.exports = async function handler(req, res) {
   if (tooMany(req.headers['x-real-ip'] || 'unknown')) return res.status(429).json({ error: 'Too many messages' });
 
   try {
-    const sent = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${process.env.RESEND_API_KEY}`
-      },
-      body: JSON.stringify({
-        from: FROM,
-        to: [TO],
-        reply_to: form.email,
-        subject: `Portfolio: message from ${form.name || form.email}`,
-        text: `Name: ${form.name || 'Not given'}\nEmail: ${form.email}\nReason: ${form.reason || 'Not given'}\n\n${form.message || 'No message'}`
-      }),
-      signal: AbortSignal.timeout(8000)
+    await sendEmail({
+      from: 'Portfolio contact form',
+      replyTo: form.email,
+      subject: `Portfolio: message from ${form.name || form.email}`,
+      text: `Name: ${form.name || 'Not given'}\nEmail: ${form.email}\nReason: ${form.reason || 'Not given'}\n\n${form.message || 'No message'}`,
+      timeout: 8000
     });
-    if (!sent.ok) throw new Error(`Resend HTTP ${sent.status}`);
     return res.status(200).json({ ok: true });
   } catch (err) {
     console.error('Contact form failed:', err.message);

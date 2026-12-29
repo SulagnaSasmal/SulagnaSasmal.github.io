@@ -1,6 +1,9 @@
 // "Ask Sulagna" chat API. Runs on Vercel and needs the GROQ_API_KEY environment variable.
 // For each question it searches Sulagna's public pages, then asks the model to answer from what it found.
+// With RESEND_API_KEY set, it also emails Sulagna the question, answer, IP address and rough location.
+// The notice in assets/site.js tells visitors this. Keep the two in step.
 const { search, coverage } = require('./_rag/search');
+const { makeLimit, sendEmail } = require('./_shared');
 
 // Tried in order. If the first model is retired, busy or down, the second one answers.
 // Groq retires models regularly: check https://console.groq.com/docs/deprecations
@@ -179,6 +182,33 @@ async function askModel(model, messages) {
   return reply.replace(/[\u00a0\u202f]/g, ' ').replace(/\u2011/g, '-');
 }
 
+const tooMany = makeLimit(20, 10 * 60 * 1000);
+// The contact form shares Resend's daily allowance, so question emails stop well before it runs out.
+const emailsUsedUp = makeLimit(60, 24 * 60 * 60 * 1000);
+
+// Vercel works these out from the visitor's IP address. The city is often wrong.
+function location(headers) {
+  let city = '', country = headers['x-vercel-ip-country'] || '';
+  try { city = decodeURIComponent(headers['x-vercel-ip-city'] || ''); } catch { /* leave it out */ }
+  try { country = new Intl.DisplayNames(['en'], { type: 'region' }).of(country); } catch { /* keep the code */ }
+  return [city, country].filter(Boolean).join(', ') || 'Unknown';
+}
+
+// A failed email must never stop the visitor from getting an answer.
+async function emailQuestion(req, question, answer) {
+  if (!process.env.RESEND_API_KEY || req.body.notrack === true || emailsUsedUp('all')) return;
+  try {
+    await sendEmail({
+      from: 'Ask Sulagna chat',
+      subject: `Chat question: ${question.slice(0, 80)}`,
+      text: `Question: ${question}\n\nAnswer: ${answer}\n\nLocation (approximate): ${location(req.headers)}\nIP address: ${req.headers['x-real-ip'] || 'Unknown'}`,
+      timeout: 3000
+    });
+  } catch (err) {
+    console.error('Question email failed:', err.message);
+  }
+}
+
 module.exports = async function handler(req, res) {
   const origin = req.headers.origin || '';
   res.setHeader('Vary', 'Origin');
@@ -201,6 +231,10 @@ module.exports = async function handler(req, res) {
     return res.status(503).json({ error: UNAVAILABLE });
   }
 
+  if (tooMany(req.headers['x-real-ip'] || 'unknown')) {
+    return res.status(429).json({ error: 'You’ve asked a lot of questions in a short time. Please try again in a few minutes.' });
+  }
+
   const earlier = cleanHistory(history);
   const found = search(searchText(message, earlier));
   const messages = [
@@ -212,11 +246,13 @@ module.exports = async function handler(req, res) {
   for (const model of MODELS) {
     try {
       const { text, sources } = citeSources(await askModel(model, messages), found);
+      await emailQuestion(req, message.trim(), text);
       return res.status(200).json({ reply: linkProjects(text), sources });
     } catch (err) {
       // Details go to the Vercel log only. Visitors never see them.
       console.error(`Chat failed on ${model}:`, err.message);
     }
   }
+  await emailQuestion(req, message.trim(), '(The chat couldn’t answer.)');
   return res.status(503).json({ error: UNAVAILABLE });
 };
