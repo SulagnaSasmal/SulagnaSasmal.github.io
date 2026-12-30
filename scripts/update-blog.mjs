@@ -4,8 +4,11 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
-const FEED = 'https://sulagnasasmal.github.io/blog/index.xml';
-const POST_URL = /^https:\/\/sulagnasasmal\.github\.io\/blog\/posts\/[\w-]+\/$/;
+const FEED = 'https://sulagnasasmal.com/blog/index.xml';
+const POST_URL = /^https:\/\/sulagnasasmal\.com\/blog\/posts\/[\w-]+\/$/;
+// Travel stories go into the chat's index, but not into the list of blog posts
+const TRAVEL_FEED = 'https://sulagnasasmal.com/travel/index.xml';
+const STORY_URL = /^https:\/\/sulagnasasmal\.com\/travel\/[\w-]+\/$/;
 const INDEX = 'api/_rag/passages.json';
 const SHOWN = 4;
 
@@ -15,12 +18,12 @@ const decode = s => s.replace(/&(?:#x([\da-f]+)|#(\d+)|(lt|gt|quot|apos|amp));/g
 const escape = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // Posts in the feed, newest first. Pages such as About are left out.
-export function readFeed(xml) {
+export function readFeed(xml, pattern = POST_URL, least = SHOWN) {
   const posts = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(([, item]) => {
     const get = tag => decode(item.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`))?.[1] ?? '').trim();
     return { url: get('link'), title: get('title'), description: get('description'), date: new Date(get('pubDate')) };
-  }).filter(p => POST_URL.test(p.url));
-  if (posts.length < SHOWN || posts.some(p => !p.title || isNaN(p.date))) throw new Error('The blog feed looks wrong. Nothing was changed.');
+  }).filter(p => pattern.test(p.url));
+  if (posts.length < least || posts.some(p => !p.title || isNaN(p.date))) throw new Error('The blog feed looks wrong. Nothing was changed.');
   return posts.sort((a, b) => b.date - a.date);
 }
 
@@ -41,20 +44,23 @@ export function updateList(html, posts) {
   return html.replace(list, () => updated);
 }
 
-export async function fetchPosts() {
-  const res = await fetch(FEED);
-  if (!res.ok) throw new Error(`The blog feed returned HTTP ${res.status}.`);
-  return readFeed(await res.text());
+async function fetchFeed(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`The feed ${url} returned HTTP ${res.status}.`);
+  return res.text();
 }
 
+export const fetchPosts = async () => readFeed(await fetchFeed(FEED));
+const fetchStories = async () => readFeed(await fetchFeed(TRAVEL_FEED), STORY_URL, 1);
+
 async function main() {
-  const posts = await fetchPosts();
+  const [posts, stories] = await Promise.all([fetchPosts(), fetchStories()]);
 
   const html = await readFile('index.html', 'utf8');
   const updated = updateList(html, posts);
   const readIndex = async () => JSON.parse(await readFile(INDEX, 'utf8')).passages;
   const before = await readIndex();
-  const missing = passages => posts.filter(p => !passages.some(x => x.url.startsWith(p.url)));
+  const missing = passages => [...posts, ...stories].filter(p => !passages.some(x => x.url.startsWith(p.url)));
   if (updated === html && !missing(before).length) return console.log('Already up to date.');
 
   if (updated !== html) await writeFile('index.html', updated);

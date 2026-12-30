@@ -32,7 +32,7 @@
 <!-- Identity -->
 <link rel="me" href="https://www.linkedin.com/in/sulagnasasmal/">
 <link rel="me" href="https://github.com/SulagnaSasmal">
-<link rel="me" href="https://sulagnasasmal.github.io/blog/">
+<link rel="me" href="https://sulagnasasmal.com/blog/">
 
 <!-- Favicon -->
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -65,7 +65,8 @@
       <a href="portfolio.html">Work</a>
       <a href="index.html#tools" aria-current="true">Tools</a>
       <a href="index.html#experience">Experience</a>
-      <a href="index.html#writing">Writing</a>
+      <a href="https://sulagnasasmal.com/blog/">Blog</a>
+      <a href="https://sulagnasasmal.com/travel/">Travel</a>
       <a href="index.html#about">About</a>
       <a class="btn btn-main" href="#contact">Contact</a>
     </nav>
@@ -86,7 +87,7 @@
     <p>Ask Sulagna is the chat on this site. It uses retrieval-augmented generation (RAG): it searches my public pages for each question, then an AI model answers from what the search found and shows its sources.</p>
     <div class="btns">
       <button class="btn btn-main" type="button" data-ask="What happens when two sources give an AI agent conflicting answers?">Ask it a question</button>
-      <a class="btn" href="https://github.com/SulagnaSasmal/sulagnasasmal-site/tree/main/api">View the code</a>
+      <a class="btn" href="https://github.com/SulagnaSasmal/SulagnaSasmal.github.io/tree/main/api">View the code</a>
     </div>
   </div>
 </section>
@@ -136,11 +137,11 @@
     <table>
       <thead><tr><th>Passage sent to the model</th><th>By meaning</th><th>By words</th></tr></thead>
       <tbody>
-        <tr><td><a href="https://sulagnasasmal.github.io/blog/posts/federation-solved-discovery-not-agreement/">Federation Solved Discovery. It Didn’t Solve Agreement.</a>Opening section</td><td>1st</td><td>3rd</td></tr>
-        <tr><td><a href="https://sulagnasasmal.github.io/blog/posts/federation-solved-discovery-not-agreement/#why-discovery-is-easy-and-agreement-is-hard">Federation Solved Discovery. It Didn’t Solve Agreement.</a>Why discovery is easy and agreement is hard</td><td>6th</td><td>1st</td></tr>
-        <tr><td><a href="https://sulagnasasmal.github.io/blog/posts/documentation-is-an-interface-we-keep-building-it-like-a-library/#the-uncomfortable-questions">Documentation Is an Interface</a>The uncomfortable questions</td><td>3rd</td><td>14th</td></tr>
-        <tr><td><a href="https://sulagnasasmal.github.io/blog/posts/the-docs-page-is-the-backend-now/#the-shape-of-it">The Docs Page Is the Backend Now</a>The shape of it</td><td>29th</td><td>2nd</td></tr>
-        <tr><td><a href="https://sulagnasasmal.github.io/blog/posts/progressive-disclosure-documentation-ux/#the-disclosure-by-surface-matrix">Progressive Disclosure Is Not What You Think</a>The disclosure-by-surface matrix</td><td>16th</td><td>8th</td></tr>
+        <tr><td><a href="https://sulagnasasmal.com/blog/posts/federation-solved-discovery-not-agreement/">Federation Solved Discovery. It Didn’t Solve Agreement.</a>Opening section</td><td>1st</td><td>3rd</td></tr>
+        <tr><td><a href="https://sulagnasasmal.com/blog/posts/federation-solved-discovery-not-agreement/#why-discovery-is-easy-and-agreement-is-hard">Federation Solved Discovery. It Didn’t Solve Agreement.</a>Why discovery is easy and agreement is hard</td><td>6th</td><td>1st</td></tr>
+        <tr><td><a href="https://sulagnasasmal.com/blog/posts/documentation-is-an-interface-we-keep-building-it-like-a-library/#the-uncomfortable-questions">Documentation Is an Interface</a>The uncomfortable questions</td><td>3rd</td><td>14th</td></tr>
+        <tr><td><a href="https://sulagnasasmal.com/blog/posts/the-docs-page-is-the-backend-now/#the-shape-of-it">The Docs Page Is the Backend Now</a>The shape of it</td><td>29th</td><td>2nd</td></tr>
+        <tr><td><a href="https://sulagnasasmal.com/blog/posts/progressive-disclosure-documentation-ux/#the-disclosure-by-surface-matrix">Progressive Disclosure Is Not What You Think</a>The disclosure-by-surface matrix</td><td>16th</td><td>8th</td></tr>
       </tbody>
     </table>
     </div>
@@ -225,7 +226,7 @@
         <details><summary>How does it avoid making things up?</summary><p>The model may use only the brief and the passages, and must say when it doesn’t have a detail. The code then removes source numbers that don’t match a real passage, and sources that clearly don’t back up the sentence they follow. That lowers the risk but doesn’t remove it.</p></details>
         <details><summary>What happens when the content changes?</summary><p>A daily job rebuilds the index when there’s a new blog post. For other changes, I run one command that reads the pages again. Until then, the chat answers from the older text.</p></details>
         <details><summary>What happens to my question?</summary><p>Groq runs the AI model that answers it. I also receive the question and answer by email through Resend, with your IP address and approximate location. I use them to improve the chat. I only learn your name or email if you choose to give them. To have your questions deleted, email me.</p></details>
-        <details><summary>What if two sources disagree?</summary><p>This chat doesn’t detect that. Retrieval finds relevant text, not agreed text. I wrote about the problem in <a href="https://sulagnasasmal.github.io/blog/posts/federation-solved-discovery-not-agreement/">Federation Solved Discovery. It Didn’t Solve Agreement.</a></p></details>
+        <details><summary>What if two sources disagree?</summary><p>This chat doesn’t detect that. Retrieval finds relevant text, not agreed text. I wrote about the problem in <a href="https://sulagnasasmal.com/blog/posts/federation-solved-discovery-not-agreement/">Federation Solved Discovery. It Didn’t Solve Agreement.</a></p></details>
         <details><summary>How is this different from DocQuery?</summary><p>DocQuery is a separate project built with Python, LangChain, ChromaDB and OpenAI, and its public demo shows prepared answers. Ask Sulagna answers live, with a search written for this site.</p></details>
         <details><summary>What would improve it next?</summary><p>Testing the answers as well as the search every time something changes, and adding a second model that re-orders the passages before they’re sent.</p></details>
       </div>
@@ -237,12 +238,12 @@
   <div class="wrap">
     <div class="section-head"><h2>Where each step lives in the code</h2></div>
     <dl class="defs choices">
-      <div><dt><a href="https://github.com/SulagnaSasmal/sulagnasasmal-site/blob/main/scripts/read-pages.mjs">read-pages.mjs</a></dt><dd>Reads the pages and splits them into passages</dd></div>
-      <div><dt><a href="https://github.com/SulagnaSasmal/sulagnasasmal-site/blob/main/scripts/build-index.mjs">build-index.mjs</a></dt><dd>Builds and saves the index</dd></div>
-      <div><dt><a href="https://github.com/SulagnaSasmal/sulagnasasmal-site/blob/main/api/_rag/embed.js">embed.js</a></dt><dd>Turns text into numbers</dd></div>
-      <div><dt><a href="https://github.com/SulagnaSasmal/sulagnasasmal-site/blob/main/api/_rag/search.js">search.js</a></dt><dd>Runs both searches and merges them</dd></div>
-      <div><dt><a href="https://github.com/SulagnaSasmal/sulagnasasmal-site/blob/main/api/chat.js">chat.js</a></dt><dd>Writes the prompt, calls the model and checks the sources</dd></div>
-      <div><dt><a href="https://github.com/SulagnaSasmal/sulagnasasmal-site/blob/main/scripts/eval-search.mjs">eval-search.mjs</a></dt><dd>Runs the 50 test questions</dd></div>
+      <div><dt><a href="https://github.com/SulagnaSasmal/SulagnaSasmal.github.io/blob/main/scripts/read-pages.mjs">read-pages.mjs</a></dt><dd>Reads the pages and splits them into passages</dd></div>
+      <div><dt><a href="https://github.com/SulagnaSasmal/SulagnaSasmal.github.io/blob/main/scripts/build-index.mjs">build-index.mjs</a></dt><dd>Builds and saves the index</dd></div>
+      <div><dt><a href="https://github.com/SulagnaSasmal/SulagnaSasmal.github.io/blob/main/api/_rag/embed.js">embed.js</a></dt><dd>Turns text into numbers</dd></div>
+      <div><dt><a href="https://github.com/SulagnaSasmal/SulagnaSasmal.github.io/blob/main/api/_rag/search.js">search.js</a></dt><dd>Runs both searches and merges them</dd></div>
+      <div><dt><a href="https://github.com/SulagnaSasmal/SulagnaSasmal.github.io/blob/main/api/chat.js">chat.js</a></dt><dd>Writes the prompt, calls the model and checks the sources</dd></div>
+      <div><dt><a href="https://github.com/SulagnaSasmal/SulagnaSasmal.github.io/blob/main/scripts/eval-search.mjs">eval-search.mjs</a></dt><dd>Runs the 50 test questions</dd></div>
     </dl>
   </div>
 </section>
@@ -266,7 +267,8 @@
     <ul>
       <li><a href="portfolio.html">All projects</a></li>
       <li><a href="ask-sulagna.html">How Ask Sulagna works</a></li>
-      <li><a href="https://sulagnasasmal.github.io/blog/">Blog</a></li>
+      <li><a href="https://sulagnasasmal.com/blog/">Blog</a></li>
+      <li><a href="https://sulagnasasmal.com/travel/">The Window Seat</a></li>
       <li><a href="https://github.com/SulagnaSasmal" rel="me">GitHub</a></li>
       <li><a href="https://www.linkedin.com/in/sulagnasasmal/" rel="me">LinkedIn</a></li>
     </ul>

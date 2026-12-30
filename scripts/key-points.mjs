@@ -3,13 +3,13 @@
 const banking = {
   source: 'Blog',
   title: 'Developer documentation in composable banking: what is working, and why',
-  page: 'https://sulagnasasmal.github.io/blog/posts/dev-docs-composable-banking/'
+  page: 'https://sulagnasasmal.com/blog/posts/dev-docs-composable-banking/'
 };
 
 const chatbot = {
   source: 'Blog',
   title: 'My chatbot read everything I wrote. It still missed the point.',
-  page: 'https://sulagnasasmal.github.io/blog/posts/ask-sulagna-rag-chatbot/'
+  page: 'https://sulagnasasmal.com/blog/posts/ask-sulagna-rag-chatbot/'
 };
 
 export const KEY_POINTS = [
@@ -47,7 +47,7 @@ export const KEY_POINTS = [
   {
     source: 'AML Compliance Training',
     title: 'Module 4: SAR Filing',
-    page: 'https://sulagnasasmal.github.io/aml-compliance-training/module-sar.html', // its sections have no anchors
+    page: 'https://sulagnasasmal.com/aml-compliance-training/module-sar.html', // its sections have no anchors
     heading: 'How many days do banks have to file a SAR?',
     text: 'Banks must file a suspicious activity report (SAR) within 30 calendar days from the date they initially detect a basis for filing. If no suspect is identified, the deadline extends to 60 calendar days.'
   }

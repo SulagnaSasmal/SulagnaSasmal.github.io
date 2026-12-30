@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 
 Sitemap: https://sulagnasasmal.com/sitemap.xml
+Sitemap: https://sulagnasasmal.com/blog/sitemap.xml
+Sitemap: https://sulagnasasmal.com/travel/sitemap.xml

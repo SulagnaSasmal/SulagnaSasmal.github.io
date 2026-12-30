@@ -1,7 +1,7 @@
 // What Ask Sulagna can search. Only public pages belong here, because the chat can quote them.
 // DocQuery, DocPulse, SpecFlow and DocCraft AI draw their pages with JavaScript, so there is no
 // text to read. The project list and blog describe them.
-const pages = 'https://sulagnasasmal.github.io/';
+const pages = 'https://sulagnasasmal.com/';
 const sample = 'Sample docs for a fictional product';
 const tool = 'Tool Sulagna built';
 
@@ -9,6 +9,7 @@ export const SOURCES = [
   { name: 'Portfolio', kind: 'About Sulagna', url: 'https://sulagnasasmal.com/', file: 'index.html' },
   { name: 'Project list', kind: 'About Sulagna', url: 'https://sulagnasasmal.com/portfolio.html', file: 'portfolio.html' },
   { name: 'Blog', kind: 'Blog post by Sulagna', url: pages + 'blog/', only: /\/blog\/posts\/[^/]+\/$/ },
+  { name: 'The Window Seat', kind: 'Travel story by Sulagna', url: pages + 'travel/', only: /\/travel\/(?!posts\/|tags\/|categories\/)[^/]+\/$/ },
   { name: 'VaultPay Payment API', kind: sample, url: pages + 'vaultpay-api-docs/' },
   { name: 'CaseForge Case Management API', kind: sample, url: pages + 'caseforge-api-docs/' },
   { name: 'US Payments Hub', kind: sample, url: pages + 'us-payments-hub/' },
