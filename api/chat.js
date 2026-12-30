@@ -28,17 +28,25 @@ const SAMPLES = [
   ['CaseForge Onboarding Kit', 'customer onboarding', 'https://sulagnasasmal.github.io/caseforge-onboarding/'],
   ['Payments API developer onboarding', 'five-step onboarding guide', 'https://sulagnasasmal.github.io/developer-onboarding/'],
   ['FraudShield AI Engine', 'platform docs', 'https://sulagnasasmal.github.io/fraudshield-docs/'],
-  ['AML Compliance Training', 'role-based training modules', 'https://sulagnasasmal.github.io/aml-compliance-training/']
+  ['AML Compliance Training', 'role-based training modules', 'https://sulagnasasmal.github.io/aml-compliance-training/'],
+  ['PayPlus Payments API', 'API reference', 'https://sulagnasasmal.github.io/payments-api-guide/'],
+  ['PayPlus Administration Guide', 'admin guide', 'https://sulagnasasmal.github.io/payplus-admin-guide/'],
+  ['US ACH Processing', 'operations reference', 'https://sulagnasasmal.github.io/us-ach-payment-processing-docs/'],
+  ['Payments Integration Tutorials', 'four developer tutorials', 'https://sulagnasasmal.github.io/payments-tutorial-series/'],
+  ['Asset Atrium Compliance Framework', 'compliance reference', 'https://sulagnasasmal.github.io/compliance-regulatory-hub/']
 ];
 const TOOLS = [
   ['RepoDocs AI', 'docs-as-code system for API teams. Claude API, Node.js, GitHub Actions, OpenAPI', 'https://sulagnasasmal.github.io/repodocs-ai/'],
-  ['DocCraft AI', 'turns raw notes, specs and files into structured docs. Next.js, GPT-4o, FastAPI', 'https://doccraft-ten.vercel.app/'],
-  ['DocQuery', 'documentation chatbot with cited sources. Python, LangChain, FAISS, OpenAI. The public demo shows prepared answers', 'https://sulagnasasmal.github.io/docquery/'],
-  ['DocPulse', 'documentation analytics dashboard. Next.js, D3.js. The demo uses sample data', 'https://sulagnasasmal.github.io/docpulse/'],
+  ['DocCraft AI', 'turns raw notes, specs and files into structured docs. Next.js, TypeScript, GPT-4o mini', 'https://doccraft-ten.vercel.app/'],
+  ['DocQuery', 'documentation chatbot with cited sources. Python, LangChain, ChromaDB, OpenAI. The public demo shows prepared answers', 'https://sulagnasasmal.github.io/docquery/'],
+  ['DocPulse', 'documentation analytics dashboard. Next.js, Recharts, FastAPI. The demo uses sample data', 'https://sulagnasasmal.github.io/docpulse/'],
   ['SpecFlow', 'OpenAPI renderer and validator', 'https://sulagnasasmal.github.io/specflow/'],
   ['DocForge', 'docs-as-code platform prototype', 'https://sulagnasasmal.github.io/Documentation-Center-Platform/'],
-  ['PPT to MP4 Pipeline', 'narrated videos from slides. Python, Azure TTS, FFmpeg, FastAPI', 'https://github.com/SulagnaSasmal/ppt-to-mp4-doc-automation'],
-  ['@docforge/lint', 'command-line docs linter with static rules and LLM scoring. TypeScript, Node.js', 'https://github.com/SulagnaSasmal/docforge-lint']
+  ['PPT to MP4 Pipeline', 'narrated videos from slides. Python, edge-tts, FFmpeg, FastAPI', 'https://github.com/SulagnaSasmal/ppt-to-mp4-doc-automation'],
+  ['dochealth', 'command-line tool that checks and scores Markdown docs. TypeScript, Node.js', 'https://github.com/SulagnaSasmal/docforge-lint'],
+  ['PromptHub', 'prompt management with version history, owners, quality scoring and approvals', 'https://github.com/SulagnaSasmal/prompthub'],
+  ['Docs as Interface Skills', 'four reusable documentation skills for AI coding agents', 'https://github.com/SulagnaSasmal/docs-as-interface-skills'],
+  ['Content Pipeline Health Checker', 'four-step diagnostic for documentation pipelines', 'https://sulagnasasmal.com/content-pipeline-health-checker.html']
 ];
 const list = projects => projects.map(([name, about]) => `- ${name}: ${about}`).join('\n');
 
@@ -74,10 +82,10 @@ EXPERIENCE
 6. 2006 to 2008: Technical Author, Content Developer, Commit Technologies and True Advantage, Pune. Docs and white papers for ERP and CRM products.
 See the NICE Actimize case study: https://sulagnasasmal.com/#case-study
 
-DOCUMENTATION SAMPLES (16 in total, fictional products, representative data)
+DOCUMENTATION SAMPLES (18 in total, these are the main ones, fictional products, representative data)
 ${list(SAMPLES)}
 
-TOOLS BUILT (eight independent projects)
+TOOLS BUILT (eleven independent projects)
 ${list(TOOLS)}
 
 THIS CHAT: a retrieval-augmented generation (RAG) assistant. It searches Sulagna's public pages by meaning and by words, then answers from the best five passages.
