@@ -26,14 +26,18 @@ const SAMPLES = [
   ['CaseForge SDK', 'Python and Node.js guide', 'https://sulagnasasmal.github.io/caseforge-sdk-docs/'],
   ['NexaFlow SDK', 'developer guide', 'https://sulagnasasmal.github.io/nexaflow-sdk-docs/'],
   ['CaseForge Onboarding Kit', 'customer onboarding', 'https://sulagnasasmal.github.io/caseforge-onboarding/'],
-  ['Payments API developer onboarding', 'five-step onboarding guide', 'https://sulagnasasmal.github.io/developer-onboarding/'],
+  ['Payments API Onboarding', 'five-step onboarding guide', 'https://sulagnasasmal.github.io/developer-onboarding/'],
   ['FraudShield AI Engine', 'platform docs', 'https://sulagnasasmal.github.io/fraudshield-docs/'],
   ['AML Compliance Training', 'role-based training modules', 'https://sulagnasasmal.github.io/aml-compliance-training/'],
   ['PayPlus Payments API', 'API reference', 'https://sulagnasasmal.github.io/payments-api-guide/'],
   ['PayPlus Administration Guide', 'admin guide', 'https://sulagnasasmal.github.io/payplus-admin-guide/'],
   ['US ACH Processing', 'operations reference', 'https://sulagnasasmal.github.io/us-ach-payment-processing-docs/'],
   ['Payments Integration Tutorials', 'four developer tutorials', 'https://sulagnasasmal.github.io/payments-tutorial-series/'],
-  ['Asset Atrium Compliance Framework', 'compliance reference', 'https://sulagnasasmal.github.io/compliance-regulatory-hub/']
+  ['Asset Atrium Compliance Framework', 'compliance reference', 'https://sulagnasasmal.github.io/compliance-regulatory-hub/'],
+  ['SunBridge Asset Atrium Manager', 'investment platform docs', 'https://sulagnasasmal.github.io/enterprise-investment-management-platform-docs/'],
+  ['Docs-as-Code Reference Guide', 'methodology guide', 'https://sulagnasasmal.github.io/docs-as-code-portal/'],
+  ['Docs Content Strategy', 'style guide, templates and metrics', 'https://sulagnasasmal.github.io/docs-content-strategy/'],
+  ['FinTech Learning Academy', 'structured courses', 'https://sulagnasasmal.github.io/fintech-learning-academy/']
 ];
 const TOOLS = [
   ['RepoDocs AI', 'docs-as-code system for API teams. Claude API, Node.js, GitHub Actions, OpenAPI', 'https://sulagnasasmal.github.io/repodocs-ai/'],
@@ -82,7 +86,7 @@ EXPERIENCE
 6. 2006 to 2008: Technical Author, Content Developer, Commit Technologies and True Advantage, Pune. Docs and white papers for ERP and CRM products.
 See the NICE Actimize case study: https://sulagnasasmal.com/#case-study
 
-DOCUMENTATION SAMPLES (18 in total, these are the main ones, fictional products, representative data)
+DOCUMENTATION SAMPLES (18 in total, fictional products, representative data)
 ${list(SAMPLES)}
 
 TOOLS BUILT (eleven independent projects)

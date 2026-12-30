@@ -15,13 +15,13 @@ export const SOURCES = [
   { name: 'CaseForge SDK', kind: sample, url: pages + 'caseforge-sdk-docs/' },
   { name: 'NexaFlow SDK', kind: sample, url: pages + 'nexaflow-sdk-docs/' },
   { name: 'CaseForge Onboarding Kit', kind: sample, url: pages + 'caseforge-onboarding/' },
-  { name: 'Payments API developer onboarding', kind: sample, url: pages + 'developer-onboarding/' },
+  { name: 'Payments API Onboarding', kind: sample, url: pages + 'developer-onboarding/' },
   { name: 'FraudShield AI Engine', kind: sample, url: pages + 'fraudshield-docs/' },
   { name: 'AML Compliance Training', kind: sample, url: pages + 'aml-compliance-training/' },
-  { name: 'Investment management platform docs', kind: sample, url: pages + 'enterprise-investment-management-platform-docs/' },
-  { name: 'Fintech Learning Academy', kind: sample, url: pages + 'fintech-learning-academy/' },
-  { name: 'Docs content strategy', kind: 'Strategy work by Sulagna', url: pages + 'docs-content-strategy/' },
-  { name: 'Docs-as-code portal', kind: 'Work by Sulagna', url: pages + 'docs-as-code-portal/' },
+  { name: 'SunBridge Asset Atrium Manager', kind: sample, url: pages + 'enterprise-investment-management-platform-docs/' },
+  { name: 'FinTech Learning Academy', kind: sample, url: pages + 'fintech-learning-academy/' },
+  { name: 'Docs Content Strategy', kind: 'Strategy work by Sulagna', url: pages + 'docs-content-strategy/' },
+  { name: 'Docs-as-Code Reference Guide', kind: 'Work by Sulagna', url: pages + 'docs-as-code-portal/' },
   { name: 'RepoDocs AI', kind: tool, url: pages + 'repodocs-ai/' },
   { name: 'DocForge', kind: tool, url: pages + 'Documentation-Center-Platform/' }
 ];
